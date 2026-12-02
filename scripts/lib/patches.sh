@@ -1,5 +1,4 @@
 #!/bin/bash
-# Keep architecture and toolchain patches together for review.
 
 patch_gn()
 {
@@ -25,14 +24,18 @@ patch_rusty_v8()
 
 patch_codex()
 {
-    # 更换 v8 和 seccompiler 来源
+    # v8 适配
     sed -i '/^[[:space:]]*\[patch\.crates-io\][[:space:]]*$/,/^[[:space:]]*\[/ {
         /^[[:space:]]*v8[[:space:]]*=/d
     }' "${ROOT_DIR}/codex/codex-rs/Cargo.toml"
 
+    # 沙箱适配
     sed -i '/\[patch.crates-io\]/a\
 v8 = { path = "'"${ROOT_DIR}/rusty_v8"'" }\
 seccompiler = { git = "'"${SECCOMPILER_URL}"'", branch = "v'"${SECCOMPILER_VER}"'" }' "${ROOT_DIR}/codex/codex-rs/Cargo.toml"
+    sed -i '/TargetArch::aarch64/a\
+        } else if cfg!(target_arch = "loongarch64") {\
+            TargetArch::loongarch64' "${ROOT_DIR}/codex/codex-rs/linux-sandbox/src/seccomp.rs"
 
     # codex-rs/code-mode-protocol/build.rs:8 使用的 protoc-bin-vendored 不支持
     # loongarch64。这里保留现有补丁，让 tonic-prost 在 vendored 查询失败后使用 PATH
