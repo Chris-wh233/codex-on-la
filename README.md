@@ -8,5 +8,8 @@
 ./scripts/run_build.sh 0.163.0
 ```
 
-版本参数使用 `0.163.0`，脚本内部统一转换为上游 tag `rust-v0.163.0`。
-
+## 注意
+daemon 需要独立更新：
+```bash
+/path/to/codex app-server daemon update --from-cli
+```
